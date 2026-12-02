@@ -15,7 +15,7 @@ import {
 } from './schemas.js';
 import { type Clock, SentFiles, getAccount, getJob, getPrices, listJobs, uploadAndStartJob } from './tools.js';
 
-export const VERSION = '0.1.1';
+export const VERSION = '0.1.2';
 
 export interface ServerDeps {
   env: Record<string, string | undefined>;
