@@ -28,7 +28,7 @@ const idempotencyKey = z
   .min(8)
   .max(255)
   .describe(
-    'Optional. A code of your choice (8 to 255 characters) that protects against starting the same job twice. Call again with the same code, the same file and the same parameters, for example after a network error: the job already started is returned, the file is not sent again and nothing is billed twice. Use a new code for each new job. The protection ends when this server restarts, or 24 hours after the first call.',
+    'Optional. A code of your choice (8 to 255 characters) that protects against starting the same job twice. Call again with the same code, the same file and the same parameters, for example after a network error: the job already started is returned, the file is not sent again and nothing is billed twice. Use a new code for each new job. After a restart of this server, or 24 hours after the first call, the same code is refused (idempotency_conflict) instead of returning the job: no second job is started.',
   )
   .optional();
 
@@ -88,7 +88,7 @@ export const convertToMidiInput = z.strictObject({
   model: z
     .enum(MIDI_MODELS)
     .describe(
-      'v1: Basic Pitch, one track, no drum track. v2: Basic Pitch architecture retrained, bigger, fewer wrong notes, one track, no drum track. v3: for full mixes, one MIDI track per instrument found, no drum track. multitrack_transformer: one transformer writes every instrument of the mix at once, no separation (dense arrangements). vocal_transformer: MIDI of the singing voice. drums_to_midi: one MIDI drum track on channel 10 (drums alone, or a song with options.isolate). multitrack: separates the stems listed in stems (vocals, drums, bass, guitar, piano, other), then converts each one with a model trained for that instrument, one track per stem; the separated stems come back too, in FLAC. Prices: musictomidi_get_prices.',
+      'v1: Basic Pitch, one track, no drum track. v2: Basic Pitch architecture retrained, bigger, fewer wrong notes, one track, no drum track. v3: for full mixes, one MIDI track per instrument found. multitrack_transformer: one transformer writes every instrument of the mix at once, no separation (dense arrangements). vocal_transformer: MIDI of the singing voice. drums_to_midi: one MIDI drum track on channel 10 (drums alone, or a song with options.isolate). multitrack: separates the stems listed in stems (vocals, drums, bass, guitar, piano, other), then converts each one with a model trained for that instrument, one track per stem; the separated stems come back too, in FLAC. Prices: musictomidi_get_prices.',
     ),
   startSeconds: z
     .number()
