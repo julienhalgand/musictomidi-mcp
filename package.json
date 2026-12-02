@@ -1,0 +1,31 @@
+{
+  "name": "@rhiea/musictomidi-mcp",
+  "version": "0.1.0",
+  "description": "MCP server for the MusicToMIDI API: audio to MIDI conversion and stem separation with your API key.",
+  "mcpName": "io.github.julienhalgand/musictomidi",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/julienhalgand/musictomidi-mcp.git"
+  },
+  "license": "UNLICENSED",
+  "type": "module",
+  "bin": "dist/index.js",
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "tsc -p tsconfig.test.json && cd build-test && node --test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "typescript": "^7.0.2"
+  }
+}
