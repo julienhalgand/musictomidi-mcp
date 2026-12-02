@@ -68,6 +68,14 @@ describe('musictomidi_get_job', () => {
     }
   });
 
+  it('returns testMode for the sample job of a test key', async () => {
+    const mock = mockFetch({ [`GET ${URL_JOB}`]: { status: 200, json: { ...DONE, testMode: true, cost: 0 } } });
+    const mcp = await connect({ fetch: mock.fetch });
+    const result = await mcp.call('musictomidi_get_job', { job_id: 'e3f4c5' });
+    await mcp.close();
+    assert.deepEqual(result.json, { status: 'done', cost: 0, results: RESULTS, testMode: true });
+  });
+
   it('refuses wait_seconds above 50 or below 0', async () => {
     const mock = mockFetch({});
     const mcp = await connect({ fetch: mock.fetch });

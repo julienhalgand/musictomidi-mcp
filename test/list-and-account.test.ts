@@ -71,3 +71,31 @@ describe('MUSICTOMIDI_API_URL', () => {
     assert.equal(mock.calls.length, 1);
   });
 });
+
+describe('musictomidi_get_prices', () => {
+  it('returns the prices as the API sends them', async () => {
+    const prices = [
+      { model: 'v2', creditsPerSegment: 1, segmentSeconds: 60 },
+      { model: 'separation', creditsPerSegment: 1, segmentSeconds: 30 },
+    ];
+    const mock = mockFetch({ [`GET ${API}/account`]: { status: 200, json: { ...ACCOUNT, prices } } });
+    const mcp = await connect({ fetch: mock.fetch });
+    const result = await mcp.call('musictomidi_get_prices');
+    await mcp.close();
+    assert.equal(result.isError, false, result.text);
+    assert.deepEqual(result.json, { prices });
+    assert.deepEqual(mock.routes(), [`GET ${API}/account`]);
+    assert.equal(mock.calls[0].headers.authorization, `Bearer ${KEY}`);
+  });
+
+  it('an account answer without prices is an unexpected response', async () => {
+    const { prices: _prices, ...withoutPrices } = ACCOUNT;
+    const mock = mockFetch({ [`GET ${API}/account`]: { status: 200, json: withoutPrices } });
+    const mcp = await connect({ fetch: mock.fetch });
+    const result = await mcp.call('musictomidi_get_prices');
+    await mcp.close();
+    assert.equal(result.isError, true);
+    assert.equal(result.json.error.httpStatus, 200);
+    assert.equal(result.json.error.body, JSON.stringify(withoutPrices));
+  });
+});
