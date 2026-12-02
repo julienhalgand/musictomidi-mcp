@@ -107,7 +107,7 @@ export function createServer(overrides: Partial<ServerDeps> = {}): McpServer {
     'musictomidi_get_job',
     {
       description:
-        'Returns the state of a MusicToMIDI job, without downloading anything: status (validating, starting, running, then done, failed or expired), progress, stage, cost, the results once done (links to the result files, bpm, key, duration…), the error of a failed or expired job, and testMode true for the sample job of a test key (no conversion). While the status is validating, starting or running, call again (wait_seconds waits inside the call); once it is done, use the links of the results, or call musictomidi_download_result to save the files in a folder.',
+        'Returns the state of a MusicToMIDI job, without downloading anything: status (validating, starting, running, then done, failed or expired), progress, stage, cost, the results once done (links to the result files, bpm, key, duration…), the error of a failed or expired job, and testMode true for the sample job of a test key (no conversion: always the same sample files, never the file sent). While the status is validating, starting or running, call again (wait_seconds waits inside the call); once it is done, use the links of the results, or call musictomidi_download_result to save the files in a folder.',
       inputSchema: getJobInput,
     },
     ({ job_id, wait_seconds }, extra) =>
@@ -118,7 +118,7 @@ export function createServer(overrides: Partial<ServerDeps> = {}): McpServer {
     'musictomidi_download_result',
     {
       description:
-        'Saves the result files of a done MusicToMIDI job in a local folder, where musictomidi_get_job only gives their links, and returns the paths written: <name>.mid (MIDI), <name>.raw.mid (MIDI before filtering and quantization), <name>.stem.<ext> (isolated voice or drums), <name>.original.<ext> (the audio sent), and each stem as <stem>.flac and/or <stem>.mp3. Never overwrites an existing file: a number is added to the name, as in song (1).mid.',
+        'Saves the result files of a done MusicToMIDI job in a local folder, where musictomidi_get_job only gives their links, and returns the paths written: <name>.mid (MIDI), <name>.raw.mid (MIDI before filtering and quantization), <name>.stem.<ext> (isolated voice or drums), <name>.original.<ext> (the audio sent; with a test key, a sample and not the file sent), and each stem as <stem>.flac and/or <stem>.mp3. Never overwrites an existing file: a number is added to the name, as in song (1).mid.',
       inputSchema: downloadResultInput,
     },
     ({ job_id, output_dir }, extra) =>
