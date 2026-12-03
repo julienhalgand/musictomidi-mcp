@@ -1,0 +1,391 @@
+{
+  "author": "julienhalgand",
+  "authorUrl": "https://github.com/julienhalgand",
+  "description": "MCP server for the MusicToMIDI API: audio to MIDI conversion and stem separation with your API key.",
+  "homepage": "https://github.com/julienhalgand/musictomidi-mcp",
+  "identifier": "julienhalgand-musictomidi-mcp",
+  "name": "musictomidi",
+  "prompts": [],
+  "resources": [],
+  "tags": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "musictomidi",
+    "midi",
+    "audio-to-midi",
+    "music-transcription",
+    "stem-separation",
+    "audio"
+  ],
+  "tools": [
+    {
+      "name": "musictomidi_convert_to_midi",
+      "description": "Uploads a local audio or video file to MusicToMIDI and starts a MIDI conversion job. Returns at once, without waiting for the end of the job: jobId (give it to musictomidi_get_job to get the status, then to musictomidi_download_result to get the files) and status.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "file_path": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Absolute path of the local file to send: audio (mp3, wav, ogg, opus, flac, m4a, aac, aiff…) or video (mp4, mov, webm, mkv, avi…, its audio track is used). Limits: 4 GB (a larger file is refused before it is sent), and 2 hours of audio (a longer audio makes the job fail with audio_too_long)."
+          },
+          "model": {
+            "type": "string",
+            "enum": [
+              "v1",
+              "v2",
+              "v3",
+              "multitrack_transformer",
+              "vocal_transformer",
+              "drums_to_midi",
+              "multitrack"
+            ],
+            "description": "v1: Basic Pitch, one track, no drum track. v2: Basic Pitch architecture retrained, bigger, fewer wrong notes, one track, no drum track. v3: for full mixes, one MIDI track per instrument found, no drum track. multitrack_transformer: one transformer writes every instrument of the mix at once, no separation (dense arrangements). vocal_transformer: MIDI of the singing voice. drums_to_midi: one MIDI drum track on channel 10 (drums alone, or a song with options.isolate). multitrack: separates the stems listed in stems (vocals, drums, bass, guitar, piano, other), then converts each one with a model trained for that instrument, one track per stem; the separated stems come back too, in FLAC. Prices: musictomidi_get_prices."
+          },
+          "startSeconds": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Start of the audio selection, in seconds from the start of the file. Sent with endSeconds: only the selection is converted and paid; tempo, meter and key are still measured on the whole file. A selection that starts after the end of the file makes the job fail (invalid_request)."
+          },
+          "endSeconds": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "End of the audio selection, in seconds, after startSeconds. Past the end of the file, the selection stops at the end of the file."
+          },
+          "options": {
+            "type": "object",
+            "properties": {
+              "noteThreshold": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "default": 0.65,
+                "description": "v1 and v2 (accepted and ignored by the other models). Minimum amplitude of a note to be considered a note. 0 to 1. Default: 0.65."
+              },
+              "splitThreshold": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "default": 0.25,
+                "description": "v1 and v2 (accepted and ignored by the other models). Minimum amplitude of a note to be considered a new note. 0 to 1. Default: 0.25."
+              },
+              "minimumNoteDuration": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 500,
+                "default": 30,
+                "description": "v1 and v2 (accepted and ignored by the other models). Minimum duration of a note, in milliseconds, applied while the notes are created; minNoteMs is applied after it. 0 to 500. Default: 30."
+              },
+              "minimumPitch": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 3000,
+                "default": 30,
+                "description": "v1 and v2 (accepted and ignored by the other models). Minimum allowed frequency, in hertz. 0 to 3000. Default: 30."
+              },
+              "maximumPitch": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 12000,
+                "default": 3000,
+                "description": "v1 and v2 (accepted and ignored by the other models). Maximum allowed frequency, in hertz. 0 to 12000. Default: 3000."
+              },
+              "energyTolerance": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100,
+                "default": 11,
+                "description": "v1 and v2 (accepted and ignored by the other models). Tolerance of a note to remain on, in frames (a frame is about 11.6 ms). Integer, 0 to 100. Default: 11."
+              },
+              "noteBias": {
+                "type": "number",
+                "minimum": -2,
+                "maximum": 2,
+                "description": "v3 and multitrack (refused for the other models). -2 gives fewer wrong notes but also fewer real ones, +2 more real notes but also more wrong ones. -2 to 2. Default: 0."
+              },
+              "minNoteMs": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 500,
+                "default": 30,
+                "description": "All models. Minimum duration of a note, in milliseconds: shorter notes are removed (0 keeps all notes; drum notes are never removed). On v1 and v2 it is applied after minimumNoteDuration. 0 to 500. Default: 30."
+              },
+              "quantization": {
+                "type": "string",
+                "enum": [
+                  "grid",
+                  "follow",
+                  "none",
+                  "legacy"
+                ],
+                "default": "follow",
+                "description": "All models. grid: notes on the beats, constant tempo. follow: tempo map in sync with the audio. none: notes as played. legacy: the former quantization of v1 and v2, set with durationGrid (on the other models, same result as none). Default: follow."
+              },
+              "quantizeStrength": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "default": 1,
+                "description": "All models. 0: notes as played, 1: notes on the grid. 0 to 1. Default: 1."
+              },
+              "detectBPM": {
+                "type": "boolean",
+                "default": true,
+                "description": "All models. false: no tempo nor meter detection (no quantization, no bpm in the results). Default: true."
+              },
+              "durationGrid": {
+                "type": "integer",
+                "default": 8,
+                "description": "v1 and v2 (refused for the other models), with quantization legacy only. Note starts and ends are rounded to 1/N of a beat: 2 for eighth notes, 4 for sixteenth notes, 8 for thirty-second notes, 0 for no rounding. Integer. Default: 8."
+              },
+              "isolate": {
+                "type": "boolean",
+                "default": false,
+                "description": "vocal_transformer and drums_to_midi (refused for the other models). true: the voice or the drums are first separated from the song, and that separated audio comes back in stemUrl. Adds the price of the separation entry of musictomidi_get_prices. Default: false."
+              },
+              "enhanced": {
+                "type": "boolean",
+                "default": false,
+                "description": "vocal_transformer with isolate true and without device cpu (refused otherwise). true: the voice is separated by a model specialized in the voice. The price added is then the audio_separation_vocal entry of musictomidi_get_prices, instead of the separation entry. Default: false."
+              },
+              "device": {
+                "type": "string",
+                "enum": [
+                  "cpu",
+                  "gpu"
+                ],
+                "default": "gpu",
+                "description": "multitrack_transformer and vocal_transformer (refused for the other models). gpu: runs on a GPU shared by all users, and waits when all are busy. cpu: never waits for a GPU. Default: gpu."
+              }
+            },
+            "additionalProperties": false,
+            "description": "Conversion settings. A setting not sent keeps its default."
+          },
+          "Idempotency-Key": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 255,
+            "description": "Optional. A code of your choice (8 to 255 characters) that protects against starting the same job twice. Call again with the same code, the same file and the same parameters, for example after a network error: the job already started is returned, the file is not sent again and nothing is billed twice. Use a new code for each new job. After a restart of this server, or 24 hours after the first call, the same code is refused (idempotency_conflict) instead of returning the job: no second job is started."
+          },
+          "stems": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "vocals",
+                "drums",
+                "bass",
+                "guitar",
+                "piano",
+                "other"
+              ]
+            },
+            "description": "multitrack (refused for the other models). Stems to separate from the audio, each one then converted to MIDI: vocals, drums, bass, guitar, piano, other. Not sent: all six."
+          }
+        },
+        "required": [
+          "file_path",
+          "model"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "musictomidi_separate_stems",
+      "description": "Uploads a local audio or video file to MusicToMIDI and starts a stem separation job, whose result is one audio file per stem. Returns at once, without waiting for the end of the job: jobId (give it to musictomidi_get_job to get the status, then to musictomidi_download_result to get the files) and status.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "file_path": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Absolute path of the local file to send: audio (mp3, wav, ogg, opus, flac, m4a, aac, aiff…) or video (mp4, mov, webm, mkv, avi…, its audio track is used). Limits: 4 GB (a larger file is refused before it is sent), and 2 hours of audio (a longer audio makes the job fail with audio_too_long)."
+          },
+          "model": {
+            "type": "string",
+            "const": "separation",
+            "description": "Always separation. Price: the separation entry of musictomidi_get_prices."
+          },
+          "startSeconds": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Start of the audio selection, in seconds from the start of the file. Sent with endSeconds: only the selection is separated and paid; the stems still cover the whole file, with silence outside the selection."
+          },
+          "endSeconds": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "End of the audio selection, in seconds, after startSeconds."
+          },
+          "stems": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "vocals",
+                "drums",
+                "bass",
+                "guitar",
+                "piano",
+                "other",
+                "instrumental",
+                "backing"
+              ]
+            },
+            "description": "Stems to return. Not sent: vocals, drums, bass, guitar, piano and other. instrumental: the song without the voice. backing: the song without the other stems of the list (leave at least one of vocals, drums, bass, guitar, piano, other out of the list)."
+          },
+          "formats": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "flac",
+                "mp3"
+              ]
+            },
+            "default": [
+              "flac"
+            ],
+            "description": "Audio formats of each stem: flac (returned in url) and/or mp3 at 320 kbit/s (returned in mp3Url). [\"mp3\"] alone returns no FLAC. Default: [\"flac\"]."
+          },
+          "Idempotency-Key": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 255,
+            "description": "Optional. A code of your choice (8 to 255 characters) that protects against starting the same job twice. Call again with the same code, the same file and the same parameters, for example after a network error: the job already started is returned, the file is not sent again and nothing is billed twice. Use a new code for each new job. After a restart of this server, or 24 hours after the first call, the same code is refused (idempotency_conflict) instead of returning the job: no second job is started."
+          },
+          "mp3": {
+            "type": "boolean",
+            "default": false,
+            "description": "true: the same as adding mp3 to formats. Default: false."
+          }
+        },
+        "required": [
+          "file_path",
+          "model"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "musictomidi_get_job",
+      "description": "Returns the state of a MusicToMIDI job, without downloading anything: status (validating, starting, running, then done, failed or expired), progress, stage, cost, the results once done (links to the result files, bpm, key, duration…), the error of a failed or expired job, and testMode true for the sample job of a test key (no conversion: always the same sample files, never the file sent). While the status is validating, starting or running, call again (wait_seconds waits inside the call); once it is done, use the links of the results, or call musictomidi_download_result to save the files in a folder.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "jobId returned by musictomidi_convert_to_midi, musictomidi_separate_stems or musictomidi_list_jobs."
+          },
+          "wait_seconds": {
+            "default": 0,
+            "description": "Seconds to wait for the end of the job (done, failed or expired), checking every 3 seconds. 0: check once. 0 to 50. Default: 0.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 50
+          }
+        },
+        "required": [
+          "job_id"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "musictomidi_download_result",
+      "description": "Saves the result files of a done MusicToMIDI job in a local folder, where musictomidi_get_job only gives their links, and returns the paths written: <name>.mid (MIDI), <name>.raw.mid (MIDI before filtering and quantization), <name>.stem.<ext> (isolated voice or drums), <name>.original.<ext> (the audio sent; with a test key, a sample and not the file sent), and each stem as <stem>.flac and/or <stem>.mp3. Never overwrites an existing file: a number is added to the name, as in song (1).mid.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "jobId of a job whose status is done."
+          },
+          "output_dir": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Absolute path of the local folder to write the files to. Created if missing."
+          }
+        },
+        "required": [
+          "job_id",
+          "output_dir"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "musictomidi_list_jobs",
+      "description": "Lists the jobs of the MusicToMIDI account, newest first, one page at a time: for each job its jobId, createdAt, model, cost, audioName and status (running, done, or refunded for a failed or expired job, which is not charged). A test key lists only its test jobs; open a listed job with musictomidi_get_job.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "Number of jobs to skip, newest first. Integer, 0 or more. Default: 0."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 1000,
+            "description": "Number of jobs to return. In the answer, more is true when older jobs remain: ask the next page with offset + limit. Integer, 1 to 1000. Default: 1000."
+          }
+        },
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "musictomidi_get_account",
+      "description": "Returns the credits and the quotas of the MusicToMIDI account. The prices are in musictomidi_get_prices.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "musictomidi_get_prices",
+      "description": "Returns the prices of the MusicToMIDI account as GET /v1/account sends them: one entry per model, with creditsPerSegment and segmentSeconds. A job costs (floor(seconds / segmentSeconds) + 1) × creditsPerSegment credits, seconds being the duration of the audio, or of the part chosen with startSeconds and endSeconds.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    }
+  ],
+  "version": "0.1.3"
+}
