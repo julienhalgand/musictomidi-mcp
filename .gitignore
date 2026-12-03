@@ -2,3 +2,4 @@ node_modules/
 dist/
 build-test/
 mcp-publisher.exe
+publish.ps1
