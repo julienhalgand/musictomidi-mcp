@@ -27,7 +27,6 @@ With an `Idempotency-Key`, calling a start tool again with the same value, the s
 | Variable | | |
 |---|---|---|
 | `MUSICTOMIDI_API_KEY` | required | Your API key, created on https://musictomidi.com/developers. `mtm_prod_…` keys run real conversions. `mtm_test_…` keys use the same API, run no conversion, debit no credits and always return the same sample result. |
-| `MUSICTOMIDI_API_URL` | optional | Base URL of the API. Default: `https://api.musictomidi.com/v1`. |
 
 Without `MUSICTOMIDI_API_KEY`, every tool answers with an error that tells you to create a key.
 
