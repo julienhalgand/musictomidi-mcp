@@ -160,7 +160,7 @@ describe('package.json and server.json', async () => {
 
   it('package.json has the fields of the brief', () => {
     assert.equal(pkg.name, '@rhiea/musictomidi-mcp');
-    assert.equal(pkg.version, '0.1.2');
+    assert.equal(pkg.version, '0.1.3');
     assert.equal(pkg.mcpName, 'io.github.julienhalgand/musictomidi');
     assert.deepEqual(pkg.repository, { type: 'git', url: 'https://github.com/julienhalgand/musictomidi-mcp.git' });
     assert.deepEqual(pkg.bin, { 'musictomidi-mcp': 'dist/index.js' });

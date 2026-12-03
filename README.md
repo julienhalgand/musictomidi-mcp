@@ -53,4 +53,4 @@ Each `error.code` of the API comes back as a clear message, with the original `c
 
 ## License
 
-Copyright (c) 2026 julienhalgand. All rights reserved. See LICENSE.
+MIT License — see LICENSE.
