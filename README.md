@@ -4,6 +4,8 @@ An MCP server (stdio transport) that lets an AI agent use the [MusicToMIDI API](
 
 API documentation: https://musictomidi.com/developers
 
+Glama listing: https://glama.ai/mcp/servers/julienhalgand/musictomidi-mcp
+
 ## Tools
 
 | Tool | Inputs | What it does |
